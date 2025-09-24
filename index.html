@@ -1,0 +1,147 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="vi"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1">&lt;title&gt;Tool nổ hũ - Jackpot &amp; Free Spins&lt;/title&gt;</p>
+<p class="p1">&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body { font-family: Arial; padding: 15px; background-color: #f5f5f5; color: #333; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>h2 { text-align: center; font-size: 20px; margin-bottom: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>label { display: block; margin: 10px 0 5px; font-size: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>input { width: 90%; padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>button { width: 95%; padding: 12px; font-size: 18px; background-color: #007bff; color: white; border: none; border-radius: 8px; margin-top: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>button:hover { background-color: #0056b3; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.result { margin-top: 20px; font-size: 16px; font-weight: bold; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.alert { color: #fff; background-color: #e74c3c; padding: 10px; border-radius: 5px; margin-top: 10px; text-align: center; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>canvas { margin-top: 20px; max-width: 100%; }</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;h2&gt;Tool nổ hũ - Jackpot &amp; Free Spins + Xuất CSV&lt;/h2&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Số cuộn:&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="reels" value="6"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Số biểu tượng trung bình mỗi cuộn:&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="symbols" value="6"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Số Scatter mỗi cuộn:&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="scatter" value="1"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Số biểu tượng cần cho Jackpot:&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="jackpot" value="5"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Ngưỡng cảnh báo Jackpot (%):&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="threshold" value="0.01" step="0.001"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;label&gt;Số vòng lưu lịch sử:&lt;/label&gt;</p>
+<p class="p1">&lt;input type="number" id="historyLength" value="50" step="10"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;button onclick="calculate()"&gt;Cập nhật ngay&lt;/button&gt;</p>
+<p class="p1">&lt;button onclick="exportCSV()"&gt;Xuất CSV&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="result" id="result"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;audio id="alertSound"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;source src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" type="audio/mpeg"&gt;</p>
+<p class="p1">&lt;/audio&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;canvas id="chart" height="200"&gt;&lt;/canvas&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">let historyJackpot = [];</p>
+<p class="p1">let historyFreeSpin = [];</p>
+<p class="p1">let labels = [];</p>
+<p class="p1">const ctx = document.getElementById('chart').getContext('2d');</p>
+<p class="p2"><br></p>
+<p class="p1">const chart = new Chart(ctx, {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>type: 'line',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>data: {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>labels: labels,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>datasets: [</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{ label: 'Jackpot (%)', data: historyJackpot, borderColor: '#007bff', backgroundColor: 'rgba(0,123,255,0.2)', fill:true, tension:0.3 },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{ label: 'Free Spins (%)', data: historyFreeSpin, borderColor: '#28a745', backgroundColor: 'rgba(40,167,69,0.2)', fill:true, tension:0.3 }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>options: {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>responsive: true,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>scales: {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>y: { beginAtZero: true, title: { display: true, text: 'Xác suất (%)' } },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>x: { title: { display: true, text: 'Vòng quay' } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">function calculate() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let reels = parseInt(document.getElementById('reels').value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let symbols = parseInt(document.getElementById('symbols').value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let scatter = parseInt(document.getElementById('scatter').value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let jackpotSymbols = parseInt(document.getElementById('jackpot').value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let threshold = parseFloat(document.getElementById('threshold').value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let historyLength = parseInt(document.getElementById('historyLength').value);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let p_scatter = scatter / symbols;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let prob_fs = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function comb(n,k){if(k===0||k===n)return 1;if(k===1)return n;let res=1;for(let i=1;i&lt;=k;i++){res*=(n-i+1)/i;}return res;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for(let k=3;k&lt;=reels;k++){prob_fs+=comb(reels,k)*Math.pow(p_scatter,k)*Math.pow(1-p_scatter,reels-k);}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let prob_fs_percent = prob_fs*100;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let prob_jackpot = Math.pow(1/symbols,jackpotSymbols);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let prob_jackpot_percent = prob_jackpot*100;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(historyJackpot.length&gt;=historyLength){ historyJackpot.shift(); historyFreeSpin.shift(); labels.shift(); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>historyJackpot.push(prob_jackpot_percent.toFixed(6));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>historyFreeSpin.push(prob_fs_percent.toFixed(4));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>labels.push('V'+(labels.length+1));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>chart.update();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let output = `Xác suất trúng Free Spins (3 Scatter): ${prob_fs_percent.toFixed(4)}%&lt;br&gt;` +</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>`Xác suất trúng Jackpot (${jackpotSymbols} biểu tượng giống nhau): ${prob_jackpot_percent.toFixed(6)}%`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(prob_jackpot_percent&gt;=threshold){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>output+=`&lt;div class="alert"&gt;⚠️ Xác suất Jackpot cao! Hãy cân nhắc tăng cược!&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('alertSound').play().catch(()=&gt;{});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('result').innerHTML=output;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function exportCSV(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let csv = 'Vòng,Jackpot (%),Free Spins (%)\n';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for(let i=0;i&lt;labels.length;i++){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>csv += `${labels[i]},${historyJackpot[i]},${historyFreeSpin[i]}\n`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let blob = new Blob([csv],{type:'text/csv'});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let url = URL.createObjectURL(blob);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let a = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>a.href = url;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>a.download = 'lich_su_no_hu.csv';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>a.click();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>URL.revokeObjectURL(url);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">setInterval(calculate,5000);</p>
+<p class="p1">calculate();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
